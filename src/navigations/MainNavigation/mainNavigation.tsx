@@ -2,10 +2,9 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import DashBoardScreen from '../../screen/MainScreen/DashBoardScreen';
 import TabLayout from '../../layout/tab/TabLayout';
-import YoutubeScreen from './YoutubeScreen';
-import InstagramScreen from './InstagramScreen';
-import FacebookScreen from './FacebookScreen';
-import XScreen from './XScreen';
+import YoutubeScreen from '../../screen/MainScreen/YoutubeScreen';
+import InstagramScreen from '../../screen/MainScreen/InstagramScreen';
+import FacebookScreen from '../../screen/MainScreen/FacebookScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -19,7 +18,6 @@ const MainNavigation = () => {
             <Tab.Screen name="Youtube" component={YoutubeScreen} />
             <Tab.Screen name="InstagramScreen" component={InstagramScreen} />
             <Tab.Screen name="FacebookScreen" component={FacebookScreen} />
-            <Tab.Screen name="XScreen" component={XScreen} />
         </Tab.Navigator>
     );
 };

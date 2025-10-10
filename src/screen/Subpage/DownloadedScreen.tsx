@@ -1,12 +1,12 @@
 import { View, Text } from 'react-native'
 import React from 'react'
 
-const PinterestScreen = () => {
+const DownloadedScreen = () => {
     return (
         <View>
-            <Text>PinterestScreen</Text>
+            <Text>DownloadedScreen</Text>
         </View>
     )
 }
 
-export default PinterestScreen
+export default DownloadedScreen

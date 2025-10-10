@@ -27,13 +27,18 @@ const TabLayout = ({ state, descriptors, navigation }: any) => {
             icon: "facebook"
         },
         {
-            route: "XScreen",
-            name: "twitter",
-            icon: "twitter"
+            route: "SubPageNav",
+            name: null,
+            icon: "bars"
         },
     ]
     const onPress = (route: any) => {
-        navigation.navigate(route)
+        if (route) {
+
+            navigation.navigate(route)
+        } else {
+            null
+        }
     };
     return (
         <View
@@ -49,7 +54,10 @@ const TabLayout = ({ state, descriptors, navigation }: any) => {
                         className="flex-1 justify-center items-center gap-1"
                     >
                         <Icon name={route.icon} color={state.index == index ? 'white' : "gray"} />
-                        <Text className='text-sm text-white'>{route?.name ? route.name : "null"}</Text>
+                        {
+                            route?.name ? <Text className='text-sm text-white font-semibold'>{route?.name ? route.name : null}</Text>
+                                : null
+                        }
                     </TouchableOpacity>
                 );
             })}

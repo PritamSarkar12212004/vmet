@@ -11,8 +11,8 @@ const useYoutubeDownloadCall = async (
       url: url,
     })
     .then(res => {
-      setData(res.data.data);
       console.log(res.data.data);
+      setData(res.data.data);
       setLoadeing(false);
     })
     .catch(err => {

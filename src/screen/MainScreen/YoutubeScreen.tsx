@@ -1,19 +1,23 @@
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Image, ScrollView, Linking } from 'react-native'
+import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Image, ScrollView } from 'react-native'
 import React, { useState } from 'react'
 import MainHeader from '../../layout/header/MainHeader'
 import Icon from '../../components/global/icon/Icon'
 import useClipboardFunc from '../../hooks/function/useClipboardFunc'
 import MainWraper from '../../layout/wraper/MainWraper'
-import useYoutubeDownloadCall from '../../hooks/call/youtube/useYoutubeDownloadCall'
+import useYoutubeDownloadCall from '../../hooks/call/youtube/useYoutubeInfoCall'
+import useYoutubeVideoDownloader from '../../hooks/call/youtube/useYoutubeVideoDownloader'
 
 const YoutubeScreen = () => {
     const [active, isactive] = useState<any>(null)
     const [selectedQuality, setSelectedQuality] = useState<string | null>(null)
+
     const ClipboardFun = async () => {
         const clip = await useClipboardFunc()
         isactive(clip)
     }
+
     const [loading, setLoading] = useState<boolean>(false)
+    const [downLoading, setdownLoading] = useState<boolean>(false)
     const [data, setData] = useState<null | {
         thumbnail: string,
         categories: string[],
@@ -41,35 +45,33 @@ const YoutubeScreen = () => {
     const getInfo = () => {
         setLoading(true)
         setSelectedQuality(null)
+        setData(null)
         useYoutubeDownloadCall(active, setData, setLoading)
     }
 
-    // Format numbers (views, likes) को readable form में
-    const formatNumber = (num: number) => {
-        if (num >= 1000000) {
-            return (num / 1000000).toFixed(1) + 'M'
-        } else if (num >= 1000) {
-            return (num / 1000).toFixed(1) + 'K'
-        }
+
+
+    const formatNumber = (num: number | null | undefined) => {
+        if (num == null || isNaN(num)) return '0'
+        if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M'
+        if (num >= 1000) return (num / 1000).toFixed(1) + 'K'
         return num.toString()
     }
 
-    // Format duration seconds को minutes:seconds में
     const formatDuration = (seconds: number) => {
         const minutes = Math.floor(seconds / 60)
         const remainingSeconds = seconds % 60
         return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`
     }
 
-    // Format upload date
-    const formatDate = (dateStr: string) => {
+    const formatDate = (dateStr: string | null | undefined) => {
+        if (!dateStr) return 'Unknown date'
         const year = dateStr.substring(0, 4)
         const month = dateStr.substring(4, 6)
         const day = dateStr.substring(6, 8)
         return `${day}-${month}-${year}`
     }
 
-    // Format file size
     const formatFileSize = (bytes: number | null) => {
         if (!bytes) return 'Unknown size'
         if (bytes < 1024) return bytes + ' B'
@@ -112,17 +114,19 @@ const YoutubeScreen = () => {
                 </View>
 
                 {/* Content Area */}
-                <ScrollView className='flex-1 ' showsVerticalScrollIndicator={false}>
+                <ScrollView className='flex-1' showsVerticalScrollIndicator={false}>
                     {data ? (
                         <View className='mb-4 mt-4'>
                             {/* Thumbnail with Duration */}
                             <View className='relative rounded-2xl overflow-hidden'>
-                                <Image
-                                    source={{ uri: data.thumbnail }}
-                                    className='w-full'
-                                    style={{ aspectRatio: 16 / 9 }}
-                                    resizeMode='cover'
-                                />
+                                <TouchableOpacity activeOpacity={1}>
+                                    <Image
+                                        source={{ uri: data.thumbnail }}
+                                        className='w-full'
+                                        style={{ aspectRatio: 16 / 9 }}
+                                        resizeMode='cover'
+                                    />
+                                </TouchableOpacity>
                                 <View className='absolute bottom-2 right-2 bg-black/80 px-2 py-1 rounded'>
                                     <Text className='text-white text-xs font-bold'>
                                         {formatDuration(data.duration_seconds)}
@@ -130,12 +134,10 @@ const YoutubeScreen = () => {
                                 </View>
                             </View>
 
-                            {/* Video Title */}
                             <Text className='text-white text-lg font-bold mt-4 leading-6'>
                                 {data.title}
                             </Text>
 
-                            {/* Channel Info and Stats */}
                             <View className='flex-row justify-between items-center mt-3'>
                                 <View className='flex-row items-center'>
                                     <View className='w-10 h-10 bg-pink-500 rounded-full items-center justify-center'>
@@ -169,7 +171,6 @@ const YoutubeScreen = () => {
                                 </View>
                             </View>
 
-                            {/* Upload Date and Categories */}
                             <View className='flex-row flex flex-wrap items-center mt-4 gap-2'>
                                 <Text className='text-gray-400 text-sm'>
                                     Uploaded: {formatDate(data.upload_date)}
@@ -190,7 +191,6 @@ const YoutubeScreen = () => {
                                 )}
                             </View>
 
-                            {/* Quality Selection */}
                             {data.qualities && data.qualities.length > 0 && (
                                 <View className='mt-4'>
                                     <Text className='text-white font-semibold mb-3 text-lg'>
@@ -210,7 +210,6 @@ const YoutubeScreen = () => {
                                                     <Text className={`font-bold ${selectedQuality === quality.quality ? 'text-blue-400' : 'text-white'}`}>
                                                         {quality.quality}
                                                     </Text>
-
                                                 </View>
                                                 <Text className={`text-xs mt-1 ${selectedQuality === quality.quality ? 'text-blue-300' : 'text-gray-400'}`}>
                                                     {quality.extension.toUpperCase()}
@@ -227,7 +226,6 @@ const YoutubeScreen = () => {
                                 </View>
                             )}
 
-                            {/* Description */}
                             {data.description && (
                                 <View className='mt-4 bg-zinc-800/30 rounded-2xl p-4'>
                                     <Text className='text-white font-semibold mb-2'>
@@ -245,7 +243,6 @@ const YoutubeScreen = () => {
                                 </View>
                             )}
 
-                            {/* Tags */}
                             {data.tags && data.tags.length > 0 && (
                                 <View className='mt-4 mb-14'>
                                     <Text className='text-white font-semibold mb-2'>
@@ -267,7 +264,6 @@ const YoutubeScreen = () => {
                             )}
                         </View>
                     ) : (
-                        /* Empty State */
                         <View className='flex-1 items-center justify-center py-20'>
                             <Icon name="youtube" color='#FF0000' size={80} />
                             <Text className='text-white text-xl font-bold mt-4 text-center'>
@@ -280,35 +276,52 @@ const YoutubeScreen = () => {
                     )}
                 </ScrollView>
 
-                {/* Action Button */}
-                {active?.length > 0 && (
-                    <View className='w-full absolute bottom-0'>
-                        <TouchableOpacity
-                            onPress={loading ? undefined : getInfo}
-                            disabled={loading}
-                            className={`w-full h-14 rounded-2xl flex items-center justify-center ${data ? 'bg-green-500' : 'bg-red-500'
-                                } ${!selectedQuality && data ? 'bg-green-400' : ''}`}
-                        >
+                {
+                    active?.length > 0 && (
+                        <View className='w-full absolute bottom-0'>
                             {loading ? (
-                                <ActivityIndicator color="white" size="small" />
+                                <View className='w-full h-14 rounded-2xl flex items-center justify-center bg-gray-400'>
+                                    <ActivityIndicator color="white" size="small" />
+                                </View>
                             ) : data ? (
-                                <View className='flex-row items-center'>
-                                    <Icon name="download" color="white" size={20} />
-                                    <Text className='text-white font-bold text-lg ml-2'>
-                                        {selectedQuality ? `Download (${selectedQuality})` : 'Select Quality'}
-                                    </Text>
-                                </View>
+                                selectedQuality ? (
+                                    <TouchableOpacity
+                                        activeOpacity={0.9}
+                                        onPress={getInfo}
+                                        disabled={downLoading}
+                                        className='w-full h-14 bg-green-500 rounded-2xl flex-row items-center justify-center'
+                                    >
+                                        {downLoading ? (
+                                            <ActivityIndicator color="white" size="small" />
+                                        ) : (
+                                            <>
+                                                <Icon name="download" color="white" size={20} />
+                                                <Text className='text-white font-bold text-lg ml-2'>Download</Text>
+                                            </>
+                                        )}
+                                    </TouchableOpacity>
+                                ) : (
+                                    <TouchableOpacity
+                                        activeOpacity={0.9}
+                                        className='w-full h-14 rounded-2xl flex-row items-center justify-center bg-green-400'
+                                    >
+                                        <Icon name="download" color="white" size={20} />
+                                        <Text className='text-white font-bold text-lg ml-2'>Select Quality</Text>
+                                    </TouchableOpacity>
+                                )
                             ) : (
-                                <View className='flex-row items-center'>
+                                <TouchableOpacity
+                                    activeOpacity={0.9}
+                                    onPress={getInfo}
+                                    className='w-full h-14 rounded-2xl flex-row items-center justify-center bg-red-500'
+                                >
                                     <Icon name="play" color="white" size={20} />
-                                    <Text className='text-white font-bold text-lg ml-2'>
-                                        Get Video Info
-                                    </Text>
-                                </View>
+                                    <Text className='text-white font-bold text-lg ml-2'>Get Video Info</Text>
+                                </TouchableOpacity>
                             )}
-                        </TouchableOpacity>
-                    </View>
-                )}
+                        </View>
+                    )
+                }
             </View>
         </MainWraper>
     )

@@ -1,12 +1,12 @@
 import { View, Text } from 'react-native'
 import React from 'react'
 
-const DownloadedScreen = () => {
+const DownloadScreen = () => {
     return (
         <View>
-            <Text>DownloadedScreen</Text>
+            <Text>DownloadScreen</Text>
         </View>
     )
 }
 
-export default DownloadedScreen
+export default DownloadScreen
